@@ -1,0 +1,23 @@
+name: Sync elderly meals files
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-elderly-meals.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download updated files
+        run: |
+          curl -L --fail -o index.html https://aka.doubaocdn.com/s/BwYXDSZdjw
+          curl -L --fail -o h5.html https://aka.doubaocdn.com/s/QGFCPKe4Pq
+      - name: Commit and push
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html h5.html
+          git diff --cached --quiet || git commit -m 'Separate data news and H5 without cross-links'
+          git push
